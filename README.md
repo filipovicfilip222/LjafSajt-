@@ -1,107 +1,26 @@
-# Ljaf - Personal Landing Page
+# ljaf.rs
 
-Zvanična lična stranica za **Veljko Karanović Ljaf** - Content Creator & Streamer.
-
-## 🎨 Dizajn
-
-Moderna, elegantna landing stranica sa:
-- **Dark Mode** tema sa luksuznim gamer/streamer estetikom
-- **Bento Grid** layout sa različitim veličinama kartica
-- **Glassmorphism** efekti (backdrop-blur)
-- **Framer Motion** animacije za premium osećaj
-- Animirani gradient pozadine sa svetlećim orbama
-- Smooth hover efekti i transitions
-
-## 🛠️ Tech Stack
-
-- **Framework:** Next.js 14+ (App Router)
-- **Styling:** Tailwind CSS
-- **Animations:** Framer Motion
-- **Icons:** Lucide React + Custom SVG
-- **Font:** Space Grotesk (Google Fonts)
-- **Language:** TypeScript
-
-## 🚀 Pokretanje projekta
-
-### Instalacija zavisnosti
+Zvanični sajt Veljka Karanovića Ljafa. Next.js 16, React 19, three.js, bez drugih biblioteka za izgled i animaciju.
 
 ```bash
 npm install
-```
-
-### Development server
-
-```bash
-npm run dev
-```
-
-Otvorite [http://localhost:3000](http://localhost:3000) u browser-u.
-
-### Production build
-
-```bash
+npm run dev        # http://localhost:3000, ?demo=uzivo prikazuje stanje "uživo"
 npm run build
-npm start
 ```
 
-## 📱 Društvene Mreže
+## Šta se gde menja
 
-- Instagram: [@ljaaaf](https://www.instagram.com/ljaaaf/)
-- TikTok: [@ljaaaf](https://www.tiktok.com/@ljaaaf)
-- YouTube: [@ljaaaf](https://www.youtube.com/@ljaaaf)
-- Kick: [ljaf](https://kick.com/ljaf)
-- Discord: [Pridruži se](https://discord.com/invite/S97MbdT2cN)
-- X (Twitter): [@ljaaaf](https://x.com/ljaaaf)
-- Telegram: [The Bet Buff](https://t.me/thebetbuff)
-- Website: [ljaf.rs](https://ljaf.rs)
+| Šta | Gde |
+|---|---|
+| Linkovi, mreže, partneri, autor | `src/data/sajt.ts` |
+| Gašenje svih partnera | `PARTNERI_UKLJUCENI = false` |
+| Gašenje jednog partnera | `ukljucen: false` kod njega |
+| Status uživo sa Kicka | `KICK_CLIENT_ID` i `KICK_CLIENT_SECRET` (vidi `.env.example`) |
+| Adresa sajta za Google | `ADRESA` u `src/data/sajt.ts` |
 
-## 📂 Struktura projekta
+## Kako radi
 
-```
-ljaf-landing/
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx       # Root layout sa meta podacima
-│   │   ├── page.tsx         # Glavna stranica
-│   │   └── globals.css      # Globalni stilovi
-│   └── components/
-│       ├── SocialCard.tsx   # Kartica za društvenu mrežu
-│       └── AnimatedBackground.tsx  # Animirana pozadina
-├── public/
-│   └── ljaflogo.jpg         # Logo
-└── package.json
-```
-
-## ✨ Ključne funkcionalnosti
-
-### Komponente
-
-- **SocialCard:** Reusable kartica sa hover animacijama, glow efektima i različitim veličinama
-- **AnimatedBackground:** Animated gradient orbs i grid pattern za depth
-
-### Animacije
-
-- Stagger animations za kartice (appear jedna po jedna)
-- Hover scale i lift efekti
-- Glow pulse na avataru
-- Floating gradients u pozadini
-- Smooth page transitions
-
-### Responsive Design
-
-- Mobile-first approach
-- Stacked cards na mobilnom
-- Bento grid na desktop-u (3 kolone)
-- Adaptive text sizes
-
-## 🎯 SEO & Meta
-
-- Optimizovani meta tagovi
-- Open Graph podaci
-- Semantički HTML
-- Dobra pristupačnost
-
-## 📝 Licenca
-
-© 2026 Veljko Karanović Ljaf. Sva prava zadržana.
-
+- **Loading** (`Scena.tsx`): kontura pika se crta prema stvarnom učitavanju, pa je na istom mestu zameni 3D model. Druga poseta u istoj sesiji preskače crtanje.
+- **3D** (`src/lib/scene.ts`): jedan model od oko 160 KB, svetla se prave u pregledaču. Rezolucija se sama spušta ako uređaj ne stiže, a crtanje staje dok karte pokrivaju ekran.
+- **Bez 3D-a**: smanjeno kretanje, štednja podataka, stariji pregledač ili pad WebGL-a daju isti sajt sa crtežom. Radi i bez JavaScript-a.
+- **Model**: pravi se iz `scripts/model/logo.png`. U tom folderu, redom: `node trace.mjs`, `mkdir out && python bake.py out`, `node assets.mjs`. Treba `npm i --no-save sharp potrace` i `pip install numpy scipy scikit-image shapely triangle pillow svgpathtools`. Menja se samo kad se menja logo.

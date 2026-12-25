@@ -1,12 +1,12 @@
+import { ADRESA } from '@/data/sajt'
 import { MetadataRoute } from 'next'
  
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://ljaf.rs'
+  
   
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: ADRESA,
       changeFrequency: 'weekly',
       priority: 1,
     },

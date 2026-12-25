@@ -1,176 +1,76 @@
-import type { Metadata } from "next";
-import { Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import PageLoader from "@/components/PageLoader";
-import Snowflakes from "@/components/Snowflakes";
+import { ADRESA, MREZE } from "@/data/sajt";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({ 
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--archivo",
+  display: "swap",
 });
 
+const naslov = "Ljaf | Veljko Karanović, strimer";
+const opis =
+  "Zvanični sajt Veljka Karanovića Ljafa. CS2 i WoW uživo na Kicku, plus YouTube, Instagram, TikTok, Discord i X na jednom mestu.";
+
 export const metadata: Metadata = {
-  title: "Ljaf - Veljko Karanović | Content Creator & Streamer",
-  description: "Zvanična stranica Veljka Karanovića - Ljaf. Pratite moj sadržaj na društvenim mrežama i pridružite se zajednici! Gaming, live streaming, entertainment i zabava. Sajt izradio AiSajt.com - profesionalna izrada web sajtova.",
-  keywords: [
-    "Ljaf",
-    "ljaf.rs",
-    "ljaf sajt",
-    "Veljko Karanović",
-    "ljatif",
-    "streamer",
-    "content creator",
-    "gaming",
-    "live stream",
-    "entertainment",
-    "zabava",
-    "Baka Prase",
-    "srpski streamer",
-    "srpski content creator",
-    "twitch",
-    "youtube",
-    "gaming srpski",
-    "online entertainment",
-    "streaming platform",
-    "AiSajt",
-    "izrada web sajtova",
-    "web development",
-  ],
-  authors: [
-    { name: "Veljko Karanović Ljaf" },
-    { name: "AiSajt.com", url: "https://aisajt.com" }
-  ],
-  creator: "AiSajt.com",
-  publisher: "Veljko Karanović Ljaf",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-snippet": -1,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
-    },
-  },
-  alternates: {
-    canonical: "https://ljaf.rs",
-  },
+  metadataBase: new URL(ADRESA),
+  title: naslov,
+  description: opis,
+  authors: [{ name: "Veljko Karanović Ljaf" }],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Ljaf - Veljko Karanović",
-    description: "Content Creator | Streamer | Gaming & Entertainment",
+    title: naslov,
+    description: opis,
     type: "website",
     locale: "sr_RS",
-    url: "https://ljaf.rs",
-    images: [
-      {
-        url: "https://ljaf.rs/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "Ljaf - Veljko Karanović",
-      },
-    ],
+    url: "/",
+    siteName: "Ljaf",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Ljafov znak: crni pik sa licem" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ljaf - Veljko Karanović",
-    description: "Content Creator & Streamer",
-    images: ["https://ljaf.rs/icon-512.png"],
-  },
+  twitter: { card: "summary_large_image", site: "@ljaaaf", title: naslov, description: opis, images: ["/og.jpg"] },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/favicon.ico",
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    other: [
-      {
-        rel: "mask-icon",
-        url: "/fallback-logo.svg",
-      },
-    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   manifest: "/manifest.webmanifest",
-  metadataBase: new URL("https://ljaf.rs"),
-  verification: {
-    google: "", // Vercel automatski upravlja verifikacijom
-  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const structuredData = {
+export const viewport: Viewport = { themeColor: "#cfcfcb", viewportFit: "cover" };
+
+/* Pre prvog crtanja: bez 3D-a ako korisnik traži manje pokreta ili štedi podatke,
+   ako pregledač ne ume. Na sporoj vezi tekst i dugme posle 2,4 s ne čekaju 3D:
+   kontura se skloni na svoje mesto i crta dalje. Bez JS-a sajt je i dalje ceo. */
+const PRE = `(function(d){var c=d.documentElement.classList;c.add("js");try{var n=navigator.connection;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(n&&n.saveData)||!window.DecompressionStream||!window.WebGL2RenderingContext)c.add("bez3d");if(sessionStorage.getItem("ljaf"))c.add("vidjeno")}catch(e){}
+setTimeout(function(){if(c.contains("spremno")||c.contains("bez3d"))return;var s=d.querySelector(".kadar .slot"),k=d.querySelector(".kadar"),l=d.querySelector(".loader");if(!s||!l)return;var r=s.getBoundingClientRect(),b=k.getBoundingClientRect(),t=l.style;t.setProperty("--lx",r.left+r.width/2+"px");t.setProperty("--ly",r.top-b.top+r.height/2+"px");t.setProperty("--lh",r.height+"px");c.add("sporo")},2400)})(document)`;
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const osoba = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Veljko Karanović",
     alternateName: "Ljaf",
-    url: "https://ljaf.rs",
-    image: "https://ljaf.rs/ljaflogo.jpg",
-    description: "Content Creator & Streamer",
-    jobTitle: "Content Creator",
-    sameAs: [
-      "https://twitch.tv",
-      "https://youtube.com",
-      "https://instagram.com",
-      "https://tiktok.com",
-    ],
-    knowsAbout: [
-      "Gaming",
-      "Live Streaming",
-      "Entertainment",
-      "Content Creation",
-    ],
+    url: ADRESA,
+    image: `${ADRESA}/icon-512.png`,
+    jobTitle: "Strimer",
+    sameAs: MREZE.filter((m) => m.ikona !== "discord").map((m) => m.url),
   };
-
-  const creatorData = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Ljaf - Veljko Karanović",
-    url: "https://ljaf.rs",
-    author: {
-      "@type": "Organization",
-      name: "AiSajt.com",
-      url: "https://aisajt.com",
-      description: "Profesionalna izrada web sajtova sa AI tehnologijom",
-      sameAs: ["https://aisajt.com"]
-    },
-    creator: {
-      "@type": "Organization",
-      name: "AiSajt.com",
-      url: "https://aisajt.com"
-    }
-  };
-
   return (
-    <html lang="sr">
+    <html lang="sr-Latn" className={archivo.variable} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://aisajt.com" />
-        <link rel="dns-prefetch" href="https://aisajt.com" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(creatorData) }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: PRE }} />
+        <link rel="preload" href="/pik.bin" as="fetch" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(osoba) }} />
       </head>
-      <body className={`${spaceGrotesk.variable} font-sans antialiased`}>
-        <Snowflakes />
-        <PageLoader />
+      <body>
         {children}
         <Analytics />
       </body>
     </html>
   );
 }
-
