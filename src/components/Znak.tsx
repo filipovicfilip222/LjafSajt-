@@ -1,14 +1,15 @@
 import { IKONE, MALI_PIK, type Ikona } from "@/data/ikone";
 import { LAK, LINIJA, POTPIS, SILUETA } from "@/data/pik";
 
-/** Putanje se u HTML upisuju jednom, svuda drugde ide <use>. */
+/** Putanje se u HTML upisuju jednom, svuda drugde ide <use>. Boje obruba i crte ispod oka
+    stižu spolja kroz --obrub i --linija, jer CSS selektori ne ulaze u <use>. */
 export function Simboli() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
       <symbol id="s-lak" viewBox="-100 -100 200 200" overflow="visible">
-        <path d={SILUETA} fill="#efeeea" />
+        <path d={SILUETA} fill="#efeeea" style={{ stroke: "var(--obrub, none)", strokeWidth: 7, strokeLinejoin: "round" }} />
         <path d={LAK} fillRule="evenodd" fill="#0a0a0b" />
-        <path d={LINIJA} fill="#0a0a0b" />
+        <path d={LINIJA} style={{ fill: "var(--linija, #0a0a0b)" }} />
       </symbol>
       <symbol id="s-potpis" viewBox={`0 0 ${POTPIS.w} ${POTPIS.h}`}>
         <path d={POTPIS.d} fillRule="evenodd" fill="currentColor" />

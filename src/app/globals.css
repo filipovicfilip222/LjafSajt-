@@ -291,7 +291,9 @@ h2 { font-weight: 800; font-stretch: 125%; line-height: 0.98; letter-spacing: -0
 /* ---------- bez 3D-a i manje pokreta: isti sajt, bez dugog puta ---------- */
 .bez3d #vrh, html:not(.js) #vrh { height: auto; }
 .bez3d .savet { display: none; }
-.bez3d #kraj .crtez path:first-child { fill: var(--papir); }
+/* crn pik na crnom: beli obrub, kao nalepnica */
+#kraj .crtez { --obrub: #efeeea; overflow: visible; }
+.uzivo .crtez { --linija: var(--uzivo); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
