@@ -29,8 +29,8 @@ const reply = (body: object, seconds: number) =>
   });
 
 export async function GET() {
-  const id = process.env.KICK_CLIENT_ID;
-  const secret = process.env.KICK_CLIENT_SECRET;
+  const id = process.env.KICK_CLIENT_ID?.trim();
+  const secret = process.env.KICK_CLIENT_SECRET?.trim();
   if (!id || !secret) return reply({ live: null }, 3600);
   try {
     const res = await fetch("https://api.kick.com/public/v1/channels?slug=ljaf", {

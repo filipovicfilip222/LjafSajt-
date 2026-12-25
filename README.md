@@ -15,7 +15,7 @@ npm run build
 | Linkovi, mreže, partneri, autor | `src/data/sajt.ts` |
 | Gašenje svih partnera | `PARTNERI_UKLJUCENI = false` |
 | Gašenje jednog partnera | `ukljucen: false` kod njega |
-| Status uživo sa Kicka | `KICK_CLIENT_ID` i `KICK_CLIENT_SECRET` (vidi `.env.example`) |
+| Status uživo sa Kicka | `KICK_CLIENT_ID` i `KICK_CLIENT_SECRET` u Vercelu; upisuje ih `node scripts/kick-kljucevi.mjs` |
 | Adresa sajta za Google | `ADRESA` u `src/data/sajt.ts` |
 
 ## Kako radi
