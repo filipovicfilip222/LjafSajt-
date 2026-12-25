@@ -43,10 +43,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#cfcfcb", viewportFit: "cover" };
 
-/* Pre prvog crtanja: bez 3D-a ako korisnik traži manje pokreta ili štedi podatke,
-   ako pregledač ne ume. Na sporoj vezi tekst i dugme posle 2,4 s ne čekaju 3D:
+/* Pre prvog crtanja: bez 3D-a ako korisnik štedi podatke ili pregledač ne ume; ako traži
+   manje pokreta, isti miran raspored, a pik postane 3D kad se učita. Na sporoj vezi tekst i dugme posle 2,4 s ne čekaju 3D:
    kontura se skloni na svoje mesto i crta dalje. Bez JS-a sajt je i dalje ceo. */
-const PRE = `(function(d){var c=d.documentElement.classList;c.add("js");try{var n=navigator.connection;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(n&&n.saveData)||!window.DecompressionStream||!window.WebGL2RenderingContext)c.add("bez3d");if(sessionStorage.getItem("ljaf"))c.add("vidjeno")}catch(e){}
+const PRE = `(function(d){var c=d.documentElement.classList;c.add("js");try{var n=navigator.connection;var x=(n&&n.saveData)||!window.DecompressionStream||!window.WebGL2RenderingContext,m=matchMedia("(prefers-reduced-motion: reduce)").matches;if(x||m)c.add("bez3d");if(m&&!x)c.add("mirno");if(sessionStorage.getItem("ljaf"))c.add("vidjeno")}catch(e){}
 setTimeout(function(){if(c.contains("spremno")||c.contains("bez3d"))return;var s=d.querySelector(".kadar .slot"),k=d.querySelector(".kadar"),l=d.querySelector(".loader");if(!s||!l)return;var r=s.getBoundingClientRect(),b=k.getBoundingClientRect(),t=l.style;t.setProperty("--lx",r.left+r.width/2+"px");t.setProperty("--ly",r.top-b.top+r.height/2+"px");t.setProperty("--lh",r.height+"px");c.add("sporo")},2400)})(document)`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -64,7 +64,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="sr-Latn" className={archivo.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE }} />
-        <link rel="preload" href="/pik.bin" as="fetch" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" />
+        <link rel="preload" href="/pik.bin" as="fetch" crossOrigin="anonymous" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(osoba) }} />
       </head>
       <body>

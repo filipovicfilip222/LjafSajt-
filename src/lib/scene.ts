@@ -244,6 +244,8 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
     live: 0,
     liveOn: false,
     t: 0,
+    /** Bez ljuljanja i pulsiranja; pik se pomera samo kad ga neko zavrti. */
+    mirno: false,
   };
 
   const toWorld = (r: Rect) => ({
@@ -276,7 +278,7 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
 
   /** crtaj = false: samo pomera stanje, kad je scena ionako pokrivena. */
   function frame(dt: number, crtaj = true) {
-    st.t += dt;
+    if (!st.mirno) st.t += dt;
     if (st.introOn && st.intro < 1) st.intro = clamp(st.intro + (dt * 1000) / st.introMs);
     if (st.intro >= 1) watch(dt);
     st.p = Math.abs(st.scroll - st.p) < 0.0004 ? st.scroll : damp(st.p, st.scroll, 11, dt);
@@ -290,12 +292,12 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
     }
 
     st.live = damp(st.live, st.liveOn ? 1 : 0, 3, dt);
-    const pulse = 0.82 + 0.18 * Math.sin(st.t * 3.2);
+    const pulse = st.mirno ? 1 : 0.82 + 0.18 * Math.sin(st.t * 3.2);
     scarMat.color.set(INK).lerp(tmp.set(LIVE), st.live * pulse);
 
     if (st.mode === "end") {
       const e = toWorld(st.end);
-      const rise = seg(e.y + e.k, -WORLD_H * 0.5, WORLD_H * 0.35);
+      const rise = st.mirno ? 1 : seg(e.y + e.k, -WORLD_H * 0.5, WORLD_H * 0.35);
       pik.position.set(e.x, e.y, 0);
       pik.scale.setScalar(e.k);
       pik.rotation.set(

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { Stage } from "@/lib/scene";
+import { mirno3d } from "@/lib/mirno";
 import { useUzivo } from "@/lib/uzivo";
+import { vrtenje } from "@/lib/vrtenje";
 import { SILUETA } from "@/data/pik";
 import { Pik } from "./Znak";
 
@@ -39,11 +41,13 @@ export default function Scena() {
   const platno = useRef<HTMLCanvasElement>(null);
   const loader = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
+  const probudi = useRef(() => {});
   const { live } = useUzivo();
 
   useEffect(() => {
     if (stage.current) stage.current.st.liveOn = live === true;
     document.documentElement.classList.toggle("uzivo", live === true);
+    probudi.current();
   }, [live]);
 
   useEffect(() => {
@@ -54,7 +58,20 @@ export default function Scena() {
       root.classList.add("bez3d", "spremno");
       document.querySelector(".zagrevanje")?.remove();
     };
-    if (root.classList.contains("bez3d")) return bez3d();
+    if (root.classList.contains("bez3d")) {
+      bez3d();
+      if (!root.classList.contains("mirno")) return;
+      const ugasi = mirno3d(canvas, (g, budi) => {
+        g.st.liveOn = root.classList.contains("uzivo");
+        stage.current = g;
+        probudi.current = budi;
+      });
+      return () => {
+        ugasi();
+        stage.current = null;
+        probudi.current = () => {};
+      };
+    }
 
     let mrtvo = false;
     let raf = 0;
@@ -195,40 +212,6 @@ export default function Scena() {
     };
     ulaz?.addEventListener("focusin", fokusPartneri);
 
-    /* --- pokret i vrtenje --- */
-    let hvatX = 0;
-    let hvatT = 0;
-    const pokret = (e: PointerEvent) => {
-      const s = gotova?.st;
-      if (!s) return;
-      if (e.pointerType === "mouse") {
-        s.tx = (e.clientX / innerWidth) * 2 - 1;
-        s.ty = (e.clientY / innerHeight) * 2 - 1;
-      }
-      if (s.drag) {
-        const d = ((e.clientX - hvatX) / Math.min(innerWidth, 900)) * 7;
-        const dt = Math.max(8, e.timeStamp - hvatT) / 1000;
-        s.spin += d;
-        s.vel = s.vel * 0.6 + (d / dt) * 0.4;
-        hvatX = e.clientX;
-        hvatT = e.timeStamp;
-      }
-    };
-    const uhvati = (e: PointerEvent) => {
-      if (!gotova || !(e.target as Element).closest?.(".slot")) return;
-      gotova.st.drag = true;
-      gotova.st.vel = 0;
-      hvatX = e.clientX;
-      hvatT = e.timeStamp;
-      root.classList.add("vrti", "vrteno");
-    };
-    const pusti3d = () => {
-      if (!gotova?.st.drag) return;
-      gotova.st.drag = false;
-      gotova.st.vel = Math.max(-16, Math.min(16, gotova.st.vel));
-      root.classList.remove("vrti");
-    };
-
     const promena = () => {
       // Traka pregledača na telefonu menja samo visinu; to ne sme da trza scenu.
       if (innerWidth === sirina && Math.abs(innerHeight - visina) < 140) {
@@ -244,10 +227,7 @@ export default function Scena() {
       bez3d();
     };
 
-    addEventListener("pointermove", pokret, { passive: true });
-    addEventListener("pointerdown", uhvati, { passive: true });
-    addEventListener("pointerup", pusti3d, { passive: true });
-    addEventListener("pointercancel", pusti3d, { passive: true });
+    const bezVrtenja = vrtenje(() => gotova, true);
     addEventListener("resize", promena);
     canvas.addEventListener("webglcontextlost", pukao);
     const ro = new ResizeObserver(() => pusteno && meri());
@@ -284,10 +264,7 @@ export default function Scena() {
       tekst.removeEventListener("focusin", fokus);
       ulaz?.removeEventListener("focusin", fokusPartneri);
       root.classList.remove("unutra");
-      removeEventListener("pointermove", pokret);
-      removeEventListener("pointerdown", uhvati);
-      removeEventListener("pointerup", pusti3d);
-      removeEventListener("pointercancel", pusti3d);
+      bezVrtenja();
       removeEventListener("resize", promena);
       canvas.removeEventListener("webglcontextlost", pukao);
       stage.current?.dispose();
