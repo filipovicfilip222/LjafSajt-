@@ -11,6 +11,30 @@ const CRTANJE_MS = 1000;
 /** Ako 3D ne stigne do ovde, sajt se otvara sa crtežom, a 3D se ne čeka. */
 const STRPLJENJE_MS = 9000;
 
+/** Deo puta kroz prvi ekran od kog partneri počinju da izlaze, i od kog je sve crno. */
+const ULAZ = 0.84;
+const UNUTRA = 0.94;
+
+/**
+ * Prvo crtanje pločica i karata traži da grafička kartica pripremi efekte, i to ume da traje
+ * 200 ms. Zato se jednom iscrtaju nevidljivo dok traje loading, da skrol posle ne trzne.
+ */
+function zagrej() {
+  const z = document.createElement("div");
+  z.className = "zagrevanje";
+  z.inert = true;
+  for (const izbor of [".partneri", ".karte"]) {
+    const el = document.querySelector(izbor)?.cloneNode(true) as HTMLElement | undefined;
+    if (!el) continue;
+    el.classList.add("podeljene");
+    el.removeAttribute("aria-labelledby");
+    el.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+    z.append(el);
+  }
+  document.body.append(z);
+  return () => z.remove();
+}
+
 export default function Scena() {
   const platno = useRef<HTMLCanvasElement>(null);
   const loader = useRef<HTMLDivElement>(null);
@@ -28,6 +52,7 @@ export default function Scena() {
     const load = loader.current!;
     const bez3d = () => {
       root.classList.add("bez3d", "spremno");
+      document.querySelector(".zagrevanje")?.remove();
     };
     if (root.classList.contains("bez3d")) return bez3d();
 
@@ -49,20 +74,33 @@ export default function Scena() {
     const tekst = hero.querySelector<HTMLElement>(".uvod")!;
     const slot = hero.querySelector<HTMLElement>(".slot")!;
     const savet = slot.querySelector<HTMLElement>(".savet")!;
-    const sto = document.getElementById("mreze")!;
+    const ulaz = document.querySelector<HTMLElement>(".ulaz");
     const kraj = document.getElementById("kraj")!;
     const krajSlot = kraj.querySelector<HTMLElement>(".slot")!;
     const kontura = load.querySelector<SVGSVGElement>("svg")!;
 
     let vh = 1;
     let put = 1;
-    let stoVrh = 0;
     let krajVrh = 0;
     let krajY = 0;
     let sirina = 0;
     let visina = 0;
 
+    const meriPut = () => (put = Math.max(1, hero.offsetHeight - lepljivo.offsetHeight));
+    meriPut();
+
+    /** Partneri stižu iz dubine dok kamera pada u crno; od UNUTRA je crna podloga preko 3D-a. */
+    let u = -1;
+    const uroni = (t: number) => {
+      const novo = Math.min(1, Math.max(0, (t - ULAZ) / (1 - ULAZ)));
+      if (novo === u) return;
+      u = novo;
+      ulaz?.style.setProperty("--u", u.toFixed(4));
+      root.classList.toggle("unutra", t >= UNUTRA);
+    };
+
     const meri = () => {
+      meriPut();
       if (!gotova) return;
       const s = gotova.st;
       gotova.size();
@@ -70,8 +108,6 @@ export default function Scena() {
       visina = innerHeight;
       vh = innerHeight;
       const y = scrollY;
-      put = Math.max(1, hero.offsetHeight - lepljivo.offsetHeight);
-      stoVrh = sto.getBoundingClientRect().top + y;
       krajVrh = kraj.getBoundingClientRect().top + y;
       const b = lepljivo.getBoundingClientRect();
       const r = slot.getBoundingClientRect();
@@ -94,6 +130,7 @@ export default function Scena() {
         if (meta >= 1 && (p > 0.985 || video)) p = 1;
         load.style.setProperty("--p", p.toFixed(4));
         load.style.opacity = scrollY > innerHeight * 0.6 ? "0" : "1";
+        uroni(Math.min(1, scrollY / put));
         if (p >= 1 && gotova) pusti();
         return;
       }
@@ -102,10 +139,15 @@ export default function Scena() {
       const s = g.st;
       const y = scrollY;
       const uKraju = y + vh > krajVrh;
-      const uVrhu = y < stoVrh;
-      if (!uVrhu && !uKraju) return; // karte pokrivaju ceo ekran: 3D miruje
+      const pokriveno = ulaz ? put : put + vh; // odavde crna podloga pokriva ceo 3D
+      if (uKraju && y >= pokriveno && s.p < 1) {
+        s.p = 1; // skok pravo na kraj strane
+        uroni(1);
+      }
+      const prosao = y >= pokriveno && s.p === 1;
+      if (prosao && !uKraju) return;
 
-      s.mode = uKraju && !uVrhu ? "end" : "hero";
+      s.mode = uKraju && prosao ? "end" : "hero";
       s.scroll = Math.min(1, Math.max(0, y / put));
       s.end.y = krajY - y;
       if (s.mode === "hero") {
@@ -115,7 +157,8 @@ export default function Scena() {
         tekst.style.pointerEvents = t > 0.6 ? "none" : "";
         savet.style.visibility = t > 0 ? "hidden" : "";
       }
-      g.frame(dt);
+      g.frame(dt, !ulaz || s.mode === "end" || s.p < UNUTRA);
+      uroni(s.p);
     };
 
     const pusti = () => {
@@ -123,9 +166,13 @@ export default function Scena() {
       meri();
       gotova!.st.introMs = video ? 1300 : 2100;
       gotova!.st.introOn = true;
-      if (usred) gotova!.st.intro = 1;
+      if (usred) {
+        gotova!.st.intro = 1;
+        gotova!.st.p = Math.min(1, scrollY / put);
+      }
       gotova!.frame(0);
       root.classList.add("spremno", "ima3d");
+      ohladi();
       try {
         sessionStorage.setItem("ljaf", "1");
       } catch {}
@@ -143,6 +190,10 @@ export default function Scena() {
       if (scrollY > innerHeight * 0.15) scrollTo({ top: 0 });
     };
     tekst.addEventListener("focusin", fokus);
+    const fokusPartneri = () => {
+      if (scrollY < put) scrollTo({ top: put + 2 });
+    };
+    ulaz?.addEventListener("focusin", fokusPartneri);
 
     /* --- pokret i vrtenje --- */
     let hvatX = 0;
@@ -203,6 +254,7 @@ export default function Scena() {
     ro.observe(document.body);
 
     raf = requestAnimationFrame(petlja);
+    const ohladi = usred ? () => {} : zagrej();
 
     import("@/lib/scene")
       .then(({ createStage }) => {
@@ -227,8 +279,11 @@ export default function Scena() {
       mrtvo = true;
       clearTimeout(strpljenje);
       cancelAnimationFrame(raf);
+      ohladi();
       ro.disconnect();
       tekst.removeEventListener("focusin", fokus);
+      ulaz?.removeEventListener("focusin", fokusPartneri);
+      root.classList.remove("unutra");
       removeEventListener("pointermove", pokret);
       removeEventListener("pointerdown", uhvati);
       removeEventListener("pointerup", pusti3d);

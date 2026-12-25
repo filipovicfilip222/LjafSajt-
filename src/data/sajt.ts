@@ -20,7 +20,15 @@ export const MREZE: Mreza[] = [
 /** Glavni prekidač: false sklanja ceo deo sa partnerima. */
 export const PARTNERI_UKLJUCENI = true;
 
-export type Partner = { ime: string; opis: string; dugme: string; url: string; ukljucen: boolean };
+export type Partner = {
+  ime: string;
+  opis: string;
+  dugme: string;
+  url: string;
+  /** Logo iz public/partneri; udeo = širina logoa u odnosu na pločicu, da sva tri deluju jednako veliko. */
+  logo: { src: string; w: number; h: number; udeo: number };
+  ukljucen: boolean;
+};
 
 /** Svaki partner može i pojedinačno da se ugasi: ukljucen: false. */
 export const PARTNERI: Partner[] = [
@@ -29,6 +37,7 @@ export const PARTNERI: Partner[] = [
     opis: "Telegram grupa za tipovanje sportskih događaja",
     dugme: "Uđi u grupu",
     url: "https://t.me/thebetbuff",
+    logo: { src: "/partneri/thebetbuff.svg", w: 541, h: 68, udeo: 0.8 },
     ukljucen: true,
   },
   {
@@ -36,6 +45,7 @@ export const PARTNERI: Partner[] = [
     opis: "$0.50 za početak i +10% na depozit",
     dugme: "Poseti sajt",
     url: "https://csgo-skins.com/?ref=LJAF",
+    logo: { src: "/partneri/csgo-skins.svg", w: 602, h: 316, udeo: 0.48 },
     ukljucen: true,
   },
   {
@@ -43,6 +53,7 @@ export const PARTNERI: Partner[] = [
     opis: "+35% na depozit preko ovog linka",
     dugme: "Poseti sajt",
     url: "https://pirateswap.com/?ref=ljaf",
+    logo: { src: "/partneri/pirateswap.svg", w: 487, h: 137, udeo: 0.68 },
     ukljucen: true,
   },
 ];

@@ -1,4 +1,5 @@
 import Karte from "@/components/Karte";
+import Partneri from "@/components/Partneri";
 import Scena from "@/components/Scena";
 import { KickDugme, Status } from "@/components/Uzivo";
 import { Mreza, Pik, Potpis, Simboli } from "@/components/Znak";
@@ -18,8 +19,8 @@ export default function Strana() {
         <span>Veljko Karanović</span>
         <Status />
         <nav aria-label="Na strani">
-          <a href="#mreze">Mreže</a>
           {partneri.length > 0 && <a href="#partneri">Partneri</a>}
+          <a href="#mreze">Mreže</a>
         </nav>
       </header>
 
@@ -52,39 +53,13 @@ export default function Strana() {
           </div>
         </section>
 
+        {partneri.length > 0 && <Partneri lista={partneri} />}
+
         <div className="sto">
           <section id="mreze">
             <h2>Izvuci kartu</h2>
             <Karte />
           </section>
-
-          {partneri.length > 0 && (
-            <section id="partneri">
-              <div className="oznaka">
-                <h2>Partneri</h2>
-                <p>
-                  <strong>Reklama, 18+</strong>
-                </p>
-                <p>
-                  Ovo su partnerski linkovi i Ljaf od njih može imati proviziju. Važe uslovi svakog sajta. Klađenje i
-                  otvaranje kutija mogu da izazovu zavisnost.
-                </p>
-              </div>
-              <ul>
-                {partneri.map((p) => (
-                  <li key={p.ime}>
-                    <a href={p.url} target="_blank" rel="sponsored noopener">
-                      <b>{p.ime}</b>
-                      <span>{p.opis}</span>
-                      <em>
-                        {p.dugme} <i aria-hidden>↗</i>
-                      </em>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
       </main>
 

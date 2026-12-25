@@ -23,4 +23,5 @@ npm run build
 - **Loading** (`Scena.tsx`): kontura pika se crta prema stvarnom učitavanju, pa je na istom mestu zameni 3D model. Druga poseta u istoj sesiji preskače crtanje.
 - **3D** (`src/lib/scene.ts`): jedan model od oko 160 KB, svetla se prave u pregledaču. Rezolucija se sama spušta ako uređaj ne stiže, a crtanje staje dok karte pokrivaju ekran.
 - **Bez 3D-a**: smanjeno kretanje, štednja podataka, stariji pregledač ili pad WebGL-a daju isti sajt sa crtežom. Radi i bez JavaScript-a.
+- **Partneri**: `src/data/sajt.ts` (prekidač za sve i `ukljucen` za svakog posebno), logoi su u `public/partneri/`.
 - **Model**: pravi se iz `scripts/model/logo.png`. U tom folderu, redom: `node trace.mjs`, `mkdir out && python bake.py out`, `node assets.mjs`. Treba `npm i --no-save sharp potrace` i `pip install numpy scipy scikit-image shapely triangle pillow svgpathtools`. Menja se samo kad se menja logo.

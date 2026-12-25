@@ -274,7 +274,8 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
     china.envMapRotation.y = turn * 0.4;
   }
 
-  function frame(dt: number) {
+  /** crtaj = false: samo pomera stanje, kad je scena ionako pokrivena. */
+  function frame(dt: number, crtaj = true) {
     st.t += dt;
     if (st.introOn && st.intro < 1) st.intro = clamp(st.intro + (dt * 1000) / st.introMs);
     if (st.intro >= 1) watch(dt);
@@ -307,6 +308,8 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
       renderer.render(scene, camera);
       return;
     }
+
+    if (!crtaj) return;
 
     const i = st.intro;
     const move = inOut(seg(i, 0.12, 0.8));
@@ -341,7 +344,7 @@ export async function createStage(canvas: HTMLCanvasElement, onProgress: (p: num
     );
 
     // Na početku je ravno crn kao crtež iz loadinga, pa se svetla upale.
-    light(inOut(seg(i, 0, 0.3)) * (1 - seg(p, 0.76, 0.93)), -0.5 + turn * 0.5 + st.px * 0.55 + p * 1.1);
+    light(inOut(seg(i, 0, 0.3)) * (1 - seg(p, 0.7, 0.89)), -0.5 + turn * 0.5 + st.px * 0.55 + p * 1.1);
 
     if (shadowTex) {
       const wide = Math.abs(Math.cos(pik.rotation.y)) * 0.86 + 0.14;
